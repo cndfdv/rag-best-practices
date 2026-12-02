@@ -1,0 +1,587 @@
+{
+  "data_sha256": "eab372f02aa93079cbc5a737dc0a1f7e83314da572bec985a16fef85908ac10c",
+  "max_chars": 380,
+  "semantic_min_chars": 160,
+  "semantic_threshold": 0.78,
+  "sources_with_different_cuts_from_sentence_packing": [],
+  "structural": {
+    "chunks": 14,
+    "questions": 14,
+    "full_chunk_exists": 12,
+    "hits_at_1": 9,
+    "hits_at_3": 12,
+    "all_quotes_at_3": 14,
+    "per_query": [
+      {
+        "id": "projector-new",
+        "full_chunk_exists": true,
+        "first_full_rank_at_3": 2,
+        "all_quotes_at_3": true,
+        "top_3": [
+          [
+            "prokat-2024",
+            "lines:1-3"
+          ],
+          [
+            "prokat-2026",
+            "lines:3-5"
+          ],
+          [
+            "prokat-2026",
+            "lines:1-1"
+          ]
+        ]
+      },
+      {
+        "id": "projector-old",
+        "full_chunk_exists": true,
+        "first_full_rank_at_3": 1,
+        "all_quotes_at_3": true,
+        "top_3": [
+          [
+            "prokat-2024",
+            "lines:1-3"
+          ],
+          [
+            "prokat-2026",
+            "lines:3-5"
+          ],
+          [
+            "prokat-2026",
+            "lines:1-1"
+          ]
+        ]
+      },
+      {
+        "id": "microphone-new",
+        "full_chunk_exists": true,
+        "first_full_rank_at_3": 2,
+        "all_quotes_at_3": true,
+        "top_3": [
+          [
+            "prokat-2024",
+            "lines:5-7"
+          ],
+          [
+            "prokat-2026",
+            "lines:3-5"
+          ],
+          [
+            "prokat-2024",
+            "lines:1-3"
+          ]
+        ]
+      },
+      {
+        "id": "microphone-old",
+        "full_chunk_exists": true,
+        "first_full_rank_at_3": 1,
+        "all_quotes_at_3": true,
+        "top_3": [
+          [
+            "prokat-2024",
+            "lines:5-7"
+          ],
+          [
+            "prokat-2026",
+            "lines:3-5"
+          ],
+          [
+            "prokat-2024",
+            "lines:1-3"
+          ]
+        ]
+      },
+      {
+        "id": "engraving",
+        "full_chunk_exists": true,
+        "first_full_rank_at_3": 1,
+        "all_quotes_at_3": true,
+        "top_3": [
+          [
+            "master-otpechatok",
+            "lines:3-5"
+          ],
+          [
+            "master-otpechatok",
+            "lines:1-1"
+          ],
+          [
+            "master-plenka",
+            "lines:1-3"
+          ]
+        ]
+      },
+      {
+        "id": "fragile",
+        "full_chunk_exists": true,
+        "first_full_rank_at_3": 2,
+        "all_quotes_at_3": true,
+        "top_3": [
+          [
+            "master-otpechatok",
+            "lines:1-1"
+          ],
+          [
+            "master-otpechatok",
+            "lines:3-5"
+          ],
+          [
+            "master-plenka",
+            "lines:1-3"
+          ]
+        ]
+      },
+      {
+        "id": "negative",
+        "full_chunk_exists": true,
+        "first_full_rank_at_3": 1,
+        "all_quotes_at_3": true,
+        "top_3": [
+          [
+            "master-plenka",
+            "lines:1-3"
+          ],
+          [
+            "master-otpechatok",
+            "lines:3-5"
+          ],
+          [
+            "master-otpechatok",
+            "lines:1-1"
+          ]
+        ]
+      },
+      {
+        "id": "scan-link",
+        "full_chunk_exists": false,
+        "first_full_rank_at_3": null,
+        "all_quotes_at_3": true,
+        "top_3": [
+          [
+            "master-plenka",
+            "lines:1-3"
+          ],
+          [
+            "master-plenka",
+            "lines:5-7"
+          ],
+          [
+            "prokat-2026",
+            "lines:3-5"
+          ]
+        ]
+      },
+      {
+        "id": "map",
+        "full_chunk_exists": true,
+        "first_full_rank_at_3": 1,
+        "all_quotes_at_3": true,
+        "top_3": [
+          [
+            "zal-chitalnya",
+            "lines:1-3"
+          ],
+          [
+            "master-otpechatok",
+            "lines:7-7"
+          ],
+          [
+            "prokat-2024",
+            "lines:1-3"
+          ]
+        ]
+      },
+      {
+        "id": "notebook",
+        "full_chunk_exists": true,
+        "first_full_rank_at_3": 1,
+        "all_quotes_at_3": true,
+        "top_3": [
+          [
+            "zal-chitalnya",
+            "lines:5-7"
+          ],
+          [
+            "master-otpechatok",
+            "lines:1-1"
+          ],
+          [
+            "prokat-2026",
+            "lines:3-5"
+          ]
+        ]
+      },
+      {
+        "id": "quiet-hour",
+        "full_chunk_exists": true,
+        "first_full_rank_at_3": 1,
+        "all_quotes_at_3": true,
+        "top_3": [
+          [
+            "zal-vystavka",
+            "lines:1-3"
+          ],
+          [
+            "master-otpechatok",
+            "lines:7-7"
+          ],
+          [
+            "prokat-2026",
+            "lines:7-7"
+          ]
+        ]
+      },
+      {
+        "id": "chair",
+        "full_chunk_exists": false,
+        "first_full_rank_at_3": null,
+        "all_quotes_at_3": true,
+        "top_3": [
+          [
+            "zal-vystavka",
+            "lines:5-7"
+          ],
+          [
+            "zal-vystavka",
+            "lines:1-3"
+          ],
+          [
+            "master-otpechatok",
+            "lines:7-7"
+          ]
+        ]
+      },
+      {
+        "id": "found-items",
+        "full_chunk_exists": true,
+        "first_full_rank_at_3": 1,
+        "all_quotes_at_3": true,
+        "top_3": [
+          [
+            "zal-chitalnya",
+            "lines:5-7"
+          ],
+          [
+            "zal-vystavka",
+            "lines:5-7"
+          ],
+          [
+            "zal-chitalnya",
+            "lines:1-3"
+          ]
+        ]
+      },
+      {
+        "id": "visit",
+        "full_chunk_exists": true,
+        "first_full_rank_at_3": 1,
+        "all_quotes_at_3": true,
+        "top_3": [
+          [
+            "master-otpechatok",
+            "lines:7-7"
+          ],
+          [
+            "master-plenka",
+            "lines:1-3"
+          ],
+          [
+            "zal-chitalnya",
+            "lines:1-3"
+          ]
+        ]
+      }
+    ]
+  },
+  "semantic": {
+    "chunks": 12,
+    "questions": 14,
+    "full_chunk_exists": 11,
+    "hits_at_1": 11,
+    "hits_at_3": 11,
+    "all_quotes_at_3": 14,
+    "per_query": [
+      {
+        "id": "projector-new",
+        "full_chunk_exists": true,
+        "first_full_rank_at_3": 1,
+        "all_quotes_at_3": true,
+        "top_3": [
+          [
+            "prokat-2026",
+            "chars:0-353"
+          ],
+          [
+            "prokat-2024",
+            "chars:0-346"
+          ],
+          [
+            "master-otpechatok",
+            "chars:0-328"
+          ]
+        ]
+      },
+      {
+        "id": "projector-old",
+        "full_chunk_exists": true,
+        "first_full_rank_at_3": 1,
+        "all_quotes_at_3": true,
+        "top_3": [
+          [
+            "prokat-2024",
+            "chars:0-346"
+          ],
+          [
+            "prokat-2026",
+            "chars:0-353"
+          ],
+          [
+            "zal-vystavka",
+            "chars:352-553"
+          ]
+        ]
+      },
+      {
+        "id": "microphone-new",
+        "full_chunk_exists": true,
+        "first_full_rank_at_3": 1,
+        "all_quotes_at_3": true,
+        "top_3": [
+          [
+            "prokat-2026",
+            "chars:354-655"
+          ],
+          [
+            "prokat-2024",
+            "chars:348-620"
+          ],
+          [
+            "prokat-2024",
+            "chars:0-346"
+          ]
+        ]
+      },
+      {
+        "id": "microphone-old",
+        "full_chunk_exists": true,
+        "first_full_rank_at_3": 1,
+        "all_quotes_at_3": true,
+        "top_3": [
+          [
+            "prokat-2024",
+            "chars:348-620"
+          ],
+          [
+            "prokat-2026",
+            "chars:354-655"
+          ],
+          [
+            "prokat-2024",
+            "chars:0-346"
+          ]
+        ]
+      },
+      {
+        "id": "engraving",
+        "full_chunk_exists": true,
+        "first_full_rank_at_3": 1,
+        "all_quotes_at_3": true,
+        "top_3": [
+          [
+            "master-otpechatok",
+            "chars:0-328"
+          ],
+          [
+            "master-otpechatok",
+            "chars:329-672"
+          ],
+          [
+            "master-plenka",
+            "chars:0-366"
+          ]
+        ]
+      },
+      {
+        "id": "fragile",
+        "full_chunk_exists": true,
+        "first_full_rank_at_3": 1,
+        "all_quotes_at_3": true,
+        "top_3": [
+          [
+            "master-otpechatok",
+            "chars:329-672"
+          ],
+          [
+            "master-otpechatok",
+            "chars:0-328"
+          ],
+          [
+            "master-plenka",
+            "chars:0-366"
+          ]
+        ]
+      },
+      {
+        "id": "negative",
+        "full_chunk_exists": true,
+        "first_full_rank_at_3": 1,
+        "all_quotes_at_3": true,
+        "top_3": [
+          [
+            "master-plenka",
+            "chars:0-366"
+          ],
+          [
+            "master-otpechatok",
+            "chars:329-672"
+          ],
+          [
+            "master-otpechatok",
+            "chars:0-328"
+          ]
+        ]
+      },
+      {
+        "id": "scan-link",
+        "full_chunk_exists": false,
+        "first_full_rank_at_3": null,
+        "all_quotes_at_3": true,
+        "top_3": [
+          [
+            "master-plenka",
+            "chars:0-366"
+          ],
+          [
+            "master-plenka",
+            "chars:368-596"
+          ],
+          [
+            "prokat-2026",
+            "chars:354-655"
+          ]
+        ]
+      },
+      {
+        "id": "map",
+        "full_chunk_exists": true,
+        "first_full_rank_at_3": 1,
+        "all_quotes_at_3": true,
+        "top_3": [
+          [
+            "zal-chitalnya",
+            "chars:0-376"
+          ],
+          [
+            "master-otpechatok",
+            "chars:329-672"
+          ],
+          [
+            "prokat-2024",
+            "chars:0-346"
+          ]
+        ]
+      },
+      {
+        "id": "notebook",
+        "full_chunk_exists": true,
+        "first_full_rank_at_3": 1,
+        "all_quotes_at_3": true,
+        "top_3": [
+          [
+            "zal-chitalnya",
+            "chars:377-629"
+          ],
+          [
+            "zal-chitalnya",
+            "chars:0-376"
+          ],
+          [
+            "prokat-2026",
+            "chars:0-353"
+          ]
+        ]
+      },
+      {
+        "id": "quiet-hour",
+        "full_chunk_exists": true,
+        "first_full_rank_at_3": 1,
+        "all_quotes_at_3": true,
+        "top_3": [
+          [
+            "zal-vystavka",
+            "chars:0-350"
+          ],
+          [
+            "zal-chitalnya",
+            "chars:377-629"
+          ],
+          [
+            "master-otpechatok",
+            "chars:329-672"
+          ]
+        ]
+      },
+      {
+        "id": "chair",
+        "full_chunk_exists": false,
+        "first_full_rank_at_3": null,
+        "all_quotes_at_3": true,
+        "top_3": [
+          [
+            "zal-vystavka",
+            "chars:352-553"
+          ],
+          [
+            "zal-vystavka",
+            "chars:0-350"
+          ],
+          [
+            "zal-chitalnya",
+            "chars:0-376"
+          ]
+        ]
+      },
+      {
+        "id": "found-items",
+        "full_chunk_exists": false,
+        "first_full_rank_at_3": null,
+        "all_quotes_at_3": true,
+        "top_3": [
+          [
+            "zal-chitalnya",
+            "chars:377-629"
+          ],
+          [
+            "zal-vystavka",
+            "chars:352-553"
+          ],
+          [
+            "zal-chitalnya",
+            "chars:0-376"
+          ]
+        ]
+      },
+      {
+        "id": "visit",
+        "full_chunk_exists": true,
+        "first_full_rank_at_3": 1,
+        "all_quotes_at_3": true,
+        "top_3": [
+          [
+            "master-otpechatok",
+            "chars:329-672"
+          ],
+          [
+            "master-plenka",
+            "chars:0-366"
+          ],
+          [
+            "zal-chitalnya",
+            "chars:0-376"
+          ]
+        ]
+      }
+    ]
+  }
+}
