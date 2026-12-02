@@ -4,6 +4,23 @@ from pathlib import Path
 import re
 
 from .core import Chunk
+from .strategies import SemanticPolicy
+
+
+def _markdown_line(line: str, fence: str):
+    """Return open fence, ATX heading match and whether the line belongs to a fence."""
+    in_code = bool(fence)
+    heading = None
+    marker = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", line)
+    if marker:
+        run, tail = marker.groups()
+        if not fence:
+            fence = run
+        elif run.startswith(fence) and not tail.strip():
+            fence = ""
+    elif not fence:
+        heading = re.match(r"^ {0,3}(#{1,6})[ \t]+(.+)$", line)
+    return fence, heading, in_code or bool(fence)
 
 
 def chunk_text(
@@ -29,15 +46,7 @@ def chunk_text(
             continue
         heading = None
         if markdown:
-            marker = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", line)
-            if marker:
-                run, tail = marker.groups()
-                if not fence:
-                    fence = run
-                elif run.startswith(fence) and not tail.strip():
-                    fence = ""
-            elif not fence:
-                heading = re.match(r"^ {0,3}(#{1,6})[ \t]+(.+)$", line)
+            fence, heading, _ = _markdown_line(line, fence)
 
         if heading:
             if pending:
@@ -83,8 +92,54 @@ def chunk_text(
         yield Chunk(prefix + pending, source, f"lines:{start}-{end}")
 
 
-def chunk_plain(path: Path, *, source: str, max_chars: int = 1200) -> Iterator[Chunk]:
-    return chunk_text(
-        path.read_text(encoding="utf-8-sig"), source=source,
-        max_chars=max_chars, markdown=path.suffix.lower() == ".md",
-    )
+def _markdown_blocks(text: str):
+    """Group prose by ATX section and keep fenced code as a separate block."""
+    titles = []
+    fence = ""
+    start = end = 0
+    kind = None
+    context = ""
+    for line in text.splitlines(keepends=True):
+        fence, heading, code = _markdown_line(line.rstrip("\r\n"), fence)
+        next_kind = "heading" if heading else "code" if code else "prose"
+        if kind != next_kind or heading:
+            if start < end:
+                yield start, end, kind, context
+            start = end
+        if heading:
+            level = len(heading[1])
+            titles = [(n, title) for n, title in titles if n < level]
+            titles.append((level, heading[2].strip()))
+        kind = next_kind
+        context = " > ".join(title for _, title in titles)
+        end += len(line)
+    if start < end:
+        yield start, end, kind, context
+
+
+def chunk_plain(
+    path: Path, *, source: str, max_chars: int = 1200, semantic: SemanticPolicy | None = None,
+) -> Iterator[Chunk]:
+    """In semantic mode, cite offsets in the decoded UTF-8 text, excluding its BOM."""
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        text = stream.read()
+    markdown = path.suffix.lower() == ".md"
+    if semantic is None:
+        yield from chunk_text(text, source=source, max_chars=max_chars, markdown=markdown)
+        return
+    if max_chars < 1:
+        raise ValueError("max_chars must be positive")
+    blocks = _markdown_blocks(text) if markdown else [(0, len(text), "prose", "")]
+    for start, end, kind, context in blocks:
+        body = text[start:end]
+        prefix = context + "\n" if kind != "heading" and context else ""
+        if len(prefix) > max_chars // 2:
+            prefix = ""
+        budget = max_chars - len(prefix)
+        if kind == "prose":
+            spans = semantic.spans(body, max_chars=budget)
+        else:
+            spans = ((i, min(i + budget, len(body))) for i in range(0, len(body), budget))
+        for left, right in spans:
+            if body[left:right].strip():
+                yield Chunk(prefix + body[left:right], source, f"chars:{start+left}-{start+right}")

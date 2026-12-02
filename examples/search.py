@@ -3,20 +3,20 @@ import argparse
 from pathlib import Path
 import sys
 
-from ragkit import SUPPORTED_FORMATS, chunk_file
+from ragkit import SUPPORTED_FORMATS, SemanticPolicy, chunk_file
 from ragkit.context import build_context
 from ragkit.search import BM25, CrossEncoderReranker, reciprocal_rank_fusion
 
 
-def load_chunks(path: Path, max_chars: int):
+def load_chunks(path: Path, max_chars: int, semantic: SemanticPolicy | None = None):
     if path.is_file():
-        return list(chunk_file(path, source=path.name, max_chars=max_chars))
+        return list(chunk_file(path, source=path.name, max_chars=max_chars, semantic=semantic))
     if not path.is_dir():
         raise ValueError(f"Путь не найден: {path}")
     chunks = []
     for file in sorted(path.rglob("*")):
         if file.is_file() and file.suffix.lower() in SUPPORTED_FORMATS and not file.name.startswith("~$"):
-            chunks.extend(chunk_file(file, source=file.relative_to(path).as_posix(), max_chars=max_chars))
+            chunks.extend(chunk_file(file, source=file.relative_to(path).as_posix(), max_chars=max_chars, semantic=semantic))
     return chunks
 
 
@@ -30,23 +30,36 @@ def main():
     parser.add_argument("--k", type=int, default=5)
     parser.add_argument("--candidate-k", type=int, default=20)
     parser.add_argument("--max-chars", type=int, default=1200)
+    parser.add_argument("--chunking", choices=["structural", "semantic"], default="structural")
+    parser.add_argument("--threshold", type=float, default=0.78, help="Порог сходства соседних предложений")
+    parser.add_argument("--min-chars", type=int, default=160)
     args = parser.parse_args()
     if not 1 <= args.k <= args.candidate_k or args.max_chars < 1:
         parser.error("Нужны 1 <= k <= candidate-k и положительный max-chars")
-    if args.mode in ("hybrid", "dense") and not args.e5:
-        parser.error("Укажите --e5 для поиска по эмбеддингам")
+    needs_encoder = args.mode != "bm25" or args.chunking == "semantic"
+    if needs_encoder and not args.e5:
+        parser.error("Укажите --e5 для семантического чанкинга или поиска по эмбеддингам")
+    if args.min_chars < 0 or not -1 <= args.threshold <= 1:
+        parser.error("Нужны min-chars >= 0 и threshold в диапазоне [-1, 1]")
 
     try:
-        chunks = load_chunks(args.path, args.max_chars)
+        encoder = None
+        policy = None
+        if needs_encoder:
+            from ragkit.langchain import E5Embeddings
+            encoder = E5Embeddings(args.e5)
+        if args.chunking == "semantic":
+            policy = SemanticPolicy(encoder.embed_documents, args.min_chars, args.threshold)
+        chunks = load_chunks(args.path, args.max_chars, policy)
         if not chunks:
             parser.error("Нет текста для индексации. Проверьте путь, формат и текстовый слой.")
         rankings = []
         if args.mode != "dense":
             rankings.append(BM25(chunks).search(args.query, args.candidate_k))
         if args.mode != "bm25":
-            from ragkit.langchain import E5Embeddings, build_vector_store, from_document
+            from ragkit.langchain import build_vector_store, from_document
 
-            store = build_vector_store(chunks, E5Embeddings(args.e5))
+            store = build_vector_store(chunks, encoder)
             docs = store.similarity_search(args.query, k=args.candidate_k)
             rankings.append([from_document(doc) for doc in docs])
         candidates = (rankings[0] if len(rankings) == 1

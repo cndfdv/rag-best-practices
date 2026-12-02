@@ -1,5 +1,6 @@
 """Chunk workbook rows and Word body content with structural citation locators."""
 
+from bisect import bisect_right
 from collections.abc import Iterator
 from contextlib import ExitStack
 from os import PathLike
@@ -13,6 +14,7 @@ from openpyxl.utils import get_column_letter, quote_sheetname
 from openpyxl.worksheet.formula import ArrayFormula, DataTableFormula
 
 from .core import Chunk
+from .strategies import SemanticPolicy
 
 
 def _fragments(body: str, budget: int) -> Iterator[str]:
@@ -236,12 +238,43 @@ def _table_fields(table, header_rows: int | None) -> Iterator[list[tuple[str, st
         yield fields
 
 
+def _semantic_paragraphs(
+    paragraphs: list[tuple[int, str]],
+    *,
+    context: str,
+    source: str,
+    max_chars: int,
+    semantic: SemanticPolicy,
+) -> Iterator[Chunk]:
+    separator = "\n\n"
+    offsets = []
+    offset = 0
+    for _, paragraph in paragraphs:
+        offsets.append(offset)
+        offset += len(paragraph) + len(separator)
+    body = separator.join(paragraph for _, paragraph in paragraphs)
+
+    prefix = f"{context}\n" if context else ""
+    if len(prefix) + len(body.strip()) > max_chars and len(prefix) > max_chars // 2:
+        prefix = ""
+    for start, end in semantic.spans(body, max_chars=max_chars - len(prefix)):
+        first = bisect_right(offsets, start) - 1
+        last = bisect_right(offsets, end - 1) - 1
+        first_position, last_position = paragraphs[first][0], paragraphs[last][0]
+        locator = (
+            f"body:{first_position}/paragraph@{start - offsets[first]}"
+            f"-body:{last_position}/paragraph@{end - offsets[last]}"
+        )
+        yield Chunk(prefix + body[start:end], source, locator)
+
+
 def chunk_docx(
     path: str | PathLike[str] | BinaryIO,
     *,
     source: str,
     max_chars: int = 1200,
     table_header_rows: int | None = None,
+    semantic: SemanticPolicy | None = None,
 ) -> Iterator[Chunk]:
     """Read top-level body paragraphs and table rows in document order.
 
@@ -251,6 +284,13 @@ def chunk_docx(
     table_header_rows to use the first N rows of each table, or 0 to disable
     table labels. Horizontal merges emit one field per row, and vertical
     merges carry the value into each row.
+
+    Pass a semantic policy to group consecutive prose paragraphs within a
+    section. Headings and tables keep their structural locators. A prose
+    locator records first and last top-level body block positions and
+    zero-based half-open offsets into the original paragraph texts. The
+    indexed text joins paragraphs with two newlines and carries section
+    context when the character budget permits.
     """
     if max_chars < 1:
         raise ValueError("max_chars must be positive")
@@ -260,13 +300,27 @@ def chunk_docx(
 
     document = Document(path)
     headings: list[tuple[int, str]] = []
+    paragraphs: list[tuple[int, str]] = []
     for position, block in enumerate(document.iter_inner_content(), start=1):
         locator = f"body:{position}"
         context = " > ".join(title for _, title in headings)
-        if isinstance(block, Paragraph):
-            body = block.text.strip()
-            level = _heading_level(block) if body else None
-            if level is not None:
+        is_paragraph = isinstance(block, Paragraph)
+        raw_text = block.text if is_paragraph else ""
+        body = raw_text.strip()
+        level = _heading_level(block) if is_paragraph and (body or semantic is not None) else None
+        if semantic is not None:
+            if is_paragraph and level is None:
+                if body or paragraphs:
+                    paragraphs.append((position, raw_text))
+                continue
+            if paragraphs:
+                yield from _semantic_paragraphs(
+                    paragraphs, context=context, source=source,
+                    max_chars=max_chars, semantic=semantic,
+                )
+                paragraphs.clear()
+        if is_paragraph:
+            if level is not None and body:
                 while headings and headings[-1][0] >= level:
                     headings.pop()
                 context = " > ".join(title for _, title in headings)
@@ -280,3 +334,9 @@ def chunk_docx(
                     source=source,
                     locator=f"{locator}/table/row:{row_number}",
                 )
+
+    if semantic is not None and paragraphs:
+        context = " > ".join(title for _, title in headings)
+        yield from _semantic_paragraphs(
+            paragraphs, context=context, source=source, max_chars=max_chars, semantic=semantic,
+        )

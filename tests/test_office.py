@@ -263,3 +263,80 @@ def test_xlsx_special_formulas_keep_searchable_stable_text(tmp_path):
 
     assert default == cached
     assert default[1].text.endswith("Array: =ROW(A2:A3) | Table: Data table formula (B2:B3)")
+
+
+def test_docx_semantic_groups_adjacent_rules_and_flushes_at_structure(tmp_path):
+    from ragkit.strategies import SemanticPolicy
+
+    document = Document()
+    document.add_heading("Условия", level=1)
+    first = "  Ставка работника рассчитана по окладу.  "
+    second = "\tДля стажёра ставка рассчитывается отдельно.  "
+    document.add_paragraph(first)
+    document.add_paragraph()
+    document.add_paragraph(second)
+    document.add_paragraph("Отпуск согласуют заранее.")
+    table = document.add_table(rows=1, cols=1)
+    table.cell(0, 0).text = "Документы сотрудника"
+    document.add_paragraph("Отпуск вносят в календарь.")
+    document.add_heading("Порядок", level=1)
+    document.add_paragraph("Отпуск подтверждает руководитель.")
+    document.add_heading("Приложение", level=1)
+    path = tmp_path / "policy.docx"
+    document.save(path)
+
+    seen = []
+
+    def embed(units):
+        seen.extend(units)
+        return [(1, 0) if "ставка" in unit.lower() else (0, 1) for unit in units]
+
+    semantic = SemanticPolicy(embed=embed, min_chars=0)
+    chunks = list(chunk_docx(path, source="policy", semantic=semantic))
+    assert [(chunk.text, chunk.locator) for chunk in chunks] == [
+        ("Условия", "body:1/paragraph"),
+        (
+            "Условия\n" + "\n\n".join([first, "", second]).strip(),
+            f"body:2/paragraph@2-body:4/paragraph@{len(second.rstrip())}",
+        ),
+        ("Условия\nОтпуск согласуют заранее.", "body:5/paragraph@0-body:5/paragraph@25"),
+        ("Условия\nДокументы сотрудника", "body:6/table/row:1"),
+        ("Условия\nОтпуск вносят в календарь.", "body:7/paragraph@0-body:7/paragraph@26"),
+        ("Порядок", "body:8/paragraph"),
+        ("Порядок\nОтпуск подтверждает руководитель.", "body:9/paragraph@0-body:9/paragraph@33"),
+        ("Приложение", "body:10/paragraph"),
+    ]
+    assert "Документы сотрудника" not in seen
+    assert "Порядок" not in seen
+    assert all(chunk.source == "policy" for chunk in chunks)
+
+
+def test_docx_semantic_tiny_budget_maps_each_fragment_back_to_untrimmed_text(tmp_path):
+    import re
+
+    from ragkit.strategies import SemanticPolicy
+
+    document = Document()
+    document.add_heading("Длинный заголовок", level=1)
+    original = " \t А🦊Б ВГД\nЕЁЖ  "
+    document.add_paragraph(original)
+    path = tmp_path / "tiny.docx"
+    document.save(path)
+
+    semantic = SemanticPolicy(embed=lambda units: [(1,)] * len(units))
+    chunks = list(chunk_docx(path, source="tiny", semantic=semantic, max_chars=1))
+    paragraphs = [chunk for chunk in chunks if "/paragraph@" in chunk.locator]
+
+    assert paragraphs
+    assert all(1 <= len(chunk.text) <= 1 for chunk in chunks)
+    assert len({chunk.id for chunk in chunks}) == len(chunks)
+    previous = 0
+    for chunk in paragraphs:
+        match = re.fullmatch(r"body:2/paragraph@(\d+)-body:2/paragraph@(\d+)", chunk.locator)
+        assert match is not None
+        start, end = map(int, match.groups())
+        assert previous <= start < end
+        assert original[previous:start].strip() == ""
+        assert original[start:end] == chunk.text
+        previous = end
+    assert original[previous:].strip() == ""

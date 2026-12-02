@@ -72,3 +72,16 @@ def test_pdf_without_a_text_layer_fails_with_ocr_guidance(tmp_path):
 def test_pdf_invalid_chunk_size_fails_before_reading(tmp_path):
     with pytest.raises(ValueError, match="max_chars"):
         list(chunk_pdf(tmp_path / "missing.pdf", source="policy", max_chars=0))
+
+
+def test_semantic_pdf_never_groups_different_pages(tmp_path):
+    from ragkit import SemanticPolicy, chunk_file
+
+    path = tmp_path / "policy.pdf"
+    _write_pdf(path, ["Travel reimbursement.", "Travel exception."])
+    policy = SemanticPolicy(lambda texts: [[1.0]] * len(texts))
+    chunks = list(chunk_file(path, source="terms", semantic=policy))
+    assert [(chunk.text, chunk.locator) for chunk in chunks] == [
+        ("Travel reimbursement.", "page:1/chars:0-21"),
+        ("Travel exception.", "page:2/chars:0-17"),
+    ]

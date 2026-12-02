@@ -1,4 +1,4 @@
-"""LangChain integration. Install the langchain extra before importing."""
+"""LangChain document and embedding adapters for the application’s retrieval pipeline."""
 from collections.abc import Iterable
 from pathlib import Path
 

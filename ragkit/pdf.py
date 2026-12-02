@@ -7,10 +7,12 @@ import warnings
 
 from .core import Chunk
 from .plain import chunk_text
+from .strategies import SemanticPolicy
 
 
 def chunk_pdf(
-    path: str | PathLike[str], *, source: str, max_chars: int = 1200
+    path: str | PathLike[str], *, source: str, max_chars: int = 1200,
+    semantic: SemanticPolicy | None = None,
 ) -> Iterator[Chunk]:
     """Extract the PDF text layer and cite one-based PDF pages.
 
@@ -27,7 +29,7 @@ def chunk_pdf(
     except ModuleNotFoundError as error:
         if error.name != "pypdf":
             raise
-        raise ModuleNotFoundError("PDF extraction requires pypdf. Install the pdf extra.") from error
+        raise ModuleNotFoundError("PDF extraction requires pypdf (listed in requirements.txt).") from error
 
     skipped: list[int] = []
     found_text = False
@@ -40,8 +42,12 @@ def chunk_pdf(
                 continue
 
             found_text = True
-            for chunk in chunk_text(page_text, source=source, max_chars=max_chars):
-                yield Chunk(chunk.text, chunk.source, f"page:{number}/{chunk.locator}")
+            if semantic is None:
+                for chunk in chunk_text(page_text, source=source, max_chars=max_chars):
+                    yield Chunk(chunk.text, chunk.source, f"page:{number}/{chunk.locator}")
+            else:
+                for start, end in semantic.spans(page_text, max_chars=max_chars):
+                    yield Chunk(page_text[start:end], source, f"page:{number}/chars:{start}-{end}")
 
     if not found_text:
         raise ValueError(f"{source!r} has no extractable PDF text. Scanned PDFs require OCR.")
