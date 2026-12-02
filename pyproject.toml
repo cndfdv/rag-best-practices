@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rag-practices-kit"
+version = "0.1.0"
+description = "Reusable structural chunkers and retrieval evaluation for Russian documents"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["openpyxl>=3.1,<4", "python-docx>=1.2,<2"]
+
+[project.optional-dependencies]
+pdf = ["pypdf>=5,<8"]
+langchain = ["langchain-core>=1.0,<2", "numpy>=1.26,<3"]
+models = ["sentence-transformers>=5.2,<6"]
+test = ["pytest>=8,<10"]
+
+[tool.setuptools]
+packages = ["ragkit"]

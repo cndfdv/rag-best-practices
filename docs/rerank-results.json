@@ -1,0 +1,1288 @@
+{
+  "environment": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "processor": "Apple M3",
+    "python": "3.12.16",
+    "torch": "2.15.0",
+    "sentence_transformers": "5.7.0",
+    "transformers": "5.25.0",
+    "torch_threads": 4,
+    "torch_interop_threads": 1,
+    "warmup_calls_per_mode": 3
+  },
+  "data_sha256": {
+    "passages.jsonl": "43367254877d1b2c97eb91030e9077170c380cad83c45c1e7cfa365496a788d5",
+    "queries.jsonl": "9310769aac163ae11b4dc7ffc05aafb81134bdd2f7cfa6c9aa7d3a7a2c249133",
+    "queries.v3-frozen.jsonl": "19cb89f43352fefd1cc20da4999243f2ff4c8a87ff9235c2519434b6baad2297"
+  },
+  "model_revisions": {
+    "mmarco": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1@1427fd652930e4ba29e8149678df786c240d8825",
+    "rubert": "DiTy/cross-encoder-russian-msmarco@9029bab08103ad171724b510d312befa5b476293"
+  },
+  "model_file_sha256": {
+    "mmarco": {
+      "config.json": "cc2cfe51aa3fd759d21d21acf5dfd6994aa67a3c9210636d22e143699d336c77",
+      "model.safetensors": "5daeca2481a76b5976a2bdc32f0a78532b6716da4f8cd3ff59460ef8d2f359b4",
+      "sentencepiece.bpe.model": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865",
+      "special_tokens_map.json": "378eb3bf733eb16e65792d7e3fda5b8a4631387ca04d2015199c4d4f22ae554d",
+      "tokenizer.json": "62c24cdc13d4c9952d63718d6c9fa4c287974249e16b7ade6d5a85e7bbb75626",
+      "tokenizer_config.json": "e7fbfbfa6347b4e414c1cee50d142e2c2f9a895dad68b068ae83a8b564c3837e"
+    },
+    "rubert": {
+      "config.json": "cb2ed6b6788b035c250d5dcbfdd780cbbee62b734f4828a675e13d0e95e9d15e",
+      "model.safetensors": "bfc63666c65953f11502be8f26f633cc47f704c62360117cacb6ec181a4f9ebc",
+      "special_tokens_map.json": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+      "tokenizer.json": "aa68ce2535cea6f63667df615622150c10a72aae14e5ec44285edc4d1c88708a",
+      "tokenizer_config.json": "0eb95891c3de474ec9ea0cd665b43f1e9fdd3604f76e8d66b3f85e9b301232a1",
+      "vocab.txt": "78106a3d3ae8600d1ba573b967b9bb731d2c2282957cbc6e26ab20935c3da02b"
+    }
+  },
+  "passages": 168,
+  "queries": 20,
+  "candidate_k": 20,
+  "k": 5,
+  "candidate_recall_at_20": 0.86,
+  "aggregate": {
+    "baseline": {
+      "recall_at_5": 0.6833333333333333,
+      "ndcg_at_5": 0.6123399529892599,
+      "latency": {
+        "mean_ms": 0.024199900872190483,
+        "p95_ms": 0.04649999755201861
+      }
+    },
+    "mmarco": {
+      "recall_at_5": 0.86,
+      "ndcg_at_5": 0.8629046769644684,
+      "latency": {
+        "mean_ms": 497.0788832019025,
+        "p95_ms": 706.7061670022667
+      },
+      "rerank_latency": {
+        "mean_ms": 497.0546833010303,
+        "p95_ms": 706.6819999963627
+      },
+      "delta_recall_at_5": 0.17666666666666667,
+      "delta_ndcg_at_5": 0.2505647239752085,
+      "ndcg_delta_counts": {
+        "improved": 9,
+        "unchanged": 11,
+        "worsened": 0
+      }
+    },
+    "rubert": {
+      "recall_at_5": 0.86,
+      "ndcg_at_5": 0.7865781691431921,
+      "latency": {
+        "mean_ms": 1239.5004602007248,
+        "p95_ms": 2844.434792001266
+      },
+      "rerank_latency": {
+        "mean_ms": 1239.4762602998526,
+        "p95_ms": 2844.3994170011138
+      },
+      "delta_recall_at_5": 0.17666666666666667,
+      "delta_ndcg_at_5": 0.17423821615393228,
+      "ndcg_delta_counts": {
+        "improved": 8,
+        "unchanged": 11,
+        "worsened": 1
+      }
+    }
+  },
+  "per_query": [
+    {
+      "query_id": "q17",
+      "candidate_count": 20,
+      "candidate_passage_ids": [
+        "p087",
+        "p067",
+        "p029",
+        "p047",
+        "p159",
+        "p066",
+        "p030",
+        "p167",
+        "p128",
+        "p122",
+        "p090",
+        "p099",
+        "p062",
+        "p101",
+        "p063",
+        "p001",
+        "p037",
+        "p002",
+        "p089",
+        "p161"
+      ],
+      "baseline": {
+        "recall_at_5": 0.6666666666666666,
+        "ndcg_at_5": 0.7039180890341347,
+        "candidate_recall": 1.0,
+        "latency_ms": 0.02416700590401888
+      },
+      "mmarco": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 0.9674679834891693,
+        "delta_recall_at_5": 0.33333333333333337,
+        "delta_ndcg_at_5": 0.26354989445503463,
+        "top_5_passage_ids": [
+          "p087",
+          "p066",
+          "p067",
+          "p029",
+          "p030"
+        ],
+        "rerank_ms": 706.6819999963627,
+        "latency_ms": 706.7061670022667
+      },
+      "rubert": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "delta_recall_at_5": 0.33333333333333337,
+        "delta_ndcg_at_5": 0.29608191096586534,
+        "top_5_passage_ids": [
+          "p066",
+          "p087",
+          "p029",
+          "p067",
+          "p159"
+        ],
+        "rerank_ms": 1213.1841250011348,
+        "latency_ms": 1213.2082920070388
+      }
+    },
+    {
+      "query_id": "q18",
+      "candidate_count": 20,
+      "candidate_passage_ids": [
+        "p004",
+        "p027",
+        "p041",
+        "p100",
+        "p123",
+        "p163",
+        "p121",
+        "p134",
+        "p147",
+        "p074",
+        "p156",
+        "p144",
+        "p132",
+        "p130",
+        "p108",
+        "p129",
+        "p151",
+        "p131",
+        "p073",
+        "p122"
+      ],
+      "baseline": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "candidate_recall": 1.0,
+        "latency_ms": 0.023291002435144037
+      },
+      "mmarco": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "delta_recall_at_5": 0.0,
+        "delta_ndcg_at_5": 0.0,
+        "top_5_passage_ids": [
+          "p004",
+          "p041",
+          "p100",
+          "p156",
+          "p151"
+        ],
+        "rerank_ms": 105.06341599830193,
+        "latency_ms": 105.08670700073708
+      },
+      "rubert": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "delta_recall_at_5": 0.0,
+        "delta_ndcg_at_5": 0.0,
+        "top_5_passage_ids": [
+          "p004",
+          "p041",
+          "p073",
+          "p100",
+          "p131"
+        ],
+        "rerank_ms": 207.64041700022062,
+        "latency_ms": 207.66370800265577
+      }
+    },
+    {
+      "query_id": "q19",
+      "candidate_count": 20,
+      "candidate_passage_ids": [
+        "p033",
+        "p034",
+        "p128",
+        "p058",
+        "p096",
+        "p116",
+        "p109",
+        "p075",
+        "p019",
+        "p049",
+        "p086",
+        "p076",
+        "p028",
+        "p164",
+        "p166",
+        "p165",
+        "p168",
+        "p167",
+        "p089",
+        "p161"
+      ],
+      "baseline": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "candidate_recall": 1.0,
+        "latency_ms": 0.03341700357850641
+      },
+      "mmarco": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "delta_recall_at_5": 0.0,
+        "delta_ndcg_at_5": 0.0,
+        "top_5_passage_ids": [
+          "p033",
+          "p034",
+          "p096",
+          "p058",
+          "p128"
+        ],
+        "rerank_ms": 716.658749995986,
+        "latency_ms": 716.6921669995645
+      },
+      "rubert": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "delta_recall_at_5": 0.0,
+        "delta_ndcg_at_5": 0.0,
+        "top_5_passage_ids": [
+          "p033",
+          "p034",
+          "p128",
+          "p058",
+          "p096"
+        ],
+        "rerank_ms": 1375.482874995214,
+        "latency_ms": 1375.5162919987924
+      }
+    },
+    {
+      "query_id": "q20",
+      "candidate_count": 20,
+      "candidate_passage_ids": [
+        "p009",
+        "p144",
+        "p166",
+        "p124",
+        "p035",
+        "p055",
+        "p145",
+        "p010",
+        "p049",
+        "p019",
+        "p160",
+        "p056",
+        "p165",
+        "p089",
+        "p167",
+        "p116",
+        "p109",
+        "p075",
+        "p131",
+        "p164"
+      ],
+      "baseline": {
+        "recall_at_5": 0.0,
+        "ndcg_at_5": 0.0,
+        "candidate_recall": 1.0,
+        "latency_ms": 0.04649999755201861
+      },
+      "mmarco": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "delta_recall_at_5": 1.0,
+        "delta_ndcg_at_5": 1.0,
+        "top_5_passage_ids": [
+          "p010",
+          "p166",
+          "p056",
+          "p009",
+          "p160"
+        ],
+        "rerank_ms": 600.6694580064504,
+        "latency_ms": 600.7159580040025
+      },
+      "rubert": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 0.6309297535714575,
+        "delta_recall_at_5": 1.0,
+        "delta_ndcg_at_5": 0.6309297535714575,
+        "top_5_passage_ids": [
+          "p166",
+          "p010",
+          "p056",
+          "p009",
+          "p124"
+        ],
+        "rerank_ms": 1210.7121250010096,
+        "latency_ms": 1210.7586249985616
+      }
+    },
+    {
+      "query_id": "q21",
+      "candidate_count": 20,
+      "candidate_passage_ids": [
+        "p036",
+        "p070",
+        "p035",
+        "p112",
+        "p133",
+        "p142",
+        "p078",
+        "p031",
+        "p001",
+        "p038",
+        "p045",
+        "p168",
+        "p092",
+        "p164",
+        "p075",
+        "p025",
+        "p049",
+        "p029",
+        "p018",
+        "p120"
+      ],
+      "baseline": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "candidate_recall": 1.0,
+        "latency_ms": 0.02270800177939236
+      },
+      "mmarco": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "delta_recall_at_5": 0.0,
+        "delta_ndcg_at_5": 0.0,
+        "top_5_passage_ids": [
+          "p036",
+          "p035",
+          "p092",
+          "p078",
+          "p070"
+        ],
+        "rerank_ms": 690.2431670023361,
+        "latency_ms": 690.2658750041155
+      },
+      "rubert": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 0.6309297535714575,
+        "delta_recall_at_5": 0.0,
+        "delta_ndcg_at_5": -0.36907024642854247,
+        "top_5_passage_ids": [
+          "p035",
+          "p036",
+          "p092",
+          "p001",
+          "p031"
+        ],
+        "rerank_ms": 1102.4117920023855,
+        "latency_ms": 1102.4345000041649
+      }
+    },
+    {
+      "query_id": "q22",
+      "candidate_count": 20,
+      "candidate_passage_ids": [
+        "p101",
+        "p037",
+        "p026",
+        "p167",
+        "p008",
+        "p122",
+        "p070",
+        "p098",
+        "p087",
+        "p001",
+        "p013",
+        "p034",
+        "p114",
+        "p164",
+        "p003",
+        "p047",
+        "p020",
+        "p128",
+        "p090",
+        "p099"
+      ],
+      "baseline": {
+        "recall_at_5": 0.0,
+        "ndcg_at_5": 0.0,
+        "candidate_recall": 0.2,
+        "latency_ms": 0.031124996894504875
+      },
+      "mmarco": {
+        "recall_at_5": 0.2,
+        "ndcg_at_5": 0.21398626473452756,
+        "delta_recall_at_5": 0.2,
+        "delta_ndcg_at_5": 0.21398626473452756,
+        "top_5_passage_ids": [
+          "p037",
+          "p013",
+          "p167",
+          "p087",
+          "p098"
+        ],
+        "rerank_ms": 624.1274580024765,
+        "latency_ms": 624.158582999371
+      },
+      "rubert": {
+        "recall_at_5": 0.2,
+        "ndcg_at_5": 0.13120507751234178,
+        "delta_recall_at_5": 0.2,
+        "delta_ndcg_at_5": 0.13120507751234178,
+        "top_5_passage_ids": [
+          "p037",
+          "p101",
+          "p098",
+          "p164",
+          "p013"
+        ],
+        "rerank_ms": 1708.343332997174,
+        "latency_ms": 1708.3744579940685
+      }
+    },
+    {
+      "query_id": "q23",
+      "candidate_count": 20,
+      "candidate_passage_ids": [
+        "p072",
+        "p018",
+        "p045",
+        "p026",
+        "p166",
+        "p011",
+        "p084",
+        "p099",
+        "p078",
+        "p168",
+        "p116",
+        "p109",
+        "p075",
+        "p019",
+        "p049",
+        "p167",
+        "p086",
+        "p076",
+        "p028",
+        "p164"
+      ],
+      "baseline": {
+        "recall_at_5": 0.0,
+        "ndcg_at_5": 0.0,
+        "candidate_recall": 1.0,
+        "latency_ms": 0.03175000165356323
+      },
+      "mmarco": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "delta_recall_at_5": 1.0,
+        "delta_ndcg_at_5": 1.0,
+        "top_5_passage_ids": [
+          "p011",
+          "p168",
+          "p072",
+          "p078",
+          "p075"
+        ],
+        "rerank_ms": 667.8529999990133,
+        "latency_ms": 667.8847500006668
+      },
+      "rubert": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "delta_recall_at_5": 1.0,
+        "delta_ndcg_at_5": 1.0,
+        "top_5_passage_ids": [
+          "p011",
+          "p168",
+          "p072",
+          "p075",
+          "p078"
+        ],
+        "rerank_ms": 1529.7934999980498,
+        "latency_ms": 1529.8252499997034
+      }
+    },
+    {
+      "query_id": "q24",
+      "candidate_count": 20,
+      "candidate_passage_ids": [
+        "p008",
+        "p131",
+        "p156",
+        "p130",
+        "p091",
+        "p084",
+        "p098",
+        "p061",
+        "p120",
+        "p024",
+        "p007",
+        "p151",
+        "p004",
+        "p020",
+        "p167",
+        "p021",
+        "p085",
+        "p006",
+        "p164",
+        "p018"
+      ],
+      "baseline": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "candidate_recall": 1.0,
+        "latency_ms": 0.03537500015227124
+      },
+      "mmarco": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "delta_recall_at_5": 0.0,
+        "delta_ndcg_at_5": 0.0,
+        "top_5_passage_ids": [
+          "p008",
+          "p006",
+          "p007",
+          "p024",
+          "p156"
+        ],
+        "rerank_ms": 637.5555000049644,
+        "latency_ms": 637.5908750051167
+      },
+      "rubert": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "delta_recall_at_5": 0.0,
+        "delta_ndcg_at_5": 0.0,
+        "top_5_passage_ids": [
+          "p008",
+          "p006",
+          "p007",
+          "p156",
+          "p130"
+        ],
+        "rerank_ms": 2844.3994170011138,
+        "latency_ms": 2844.434792001266
+      }
+    },
+    {
+      "query_id": "q49",
+      "candidate_count": 20,
+      "candidate_passage_ids": [
+        "p038",
+        "p026",
+        "p063",
+        "p062",
+        "p065",
+        "p085",
+        "p155",
+        "p047",
+        "p152",
+        "p110",
+        "p093",
+        "p013",
+        "p167",
+        "p071",
+        "p168",
+        "p072",
+        "p057",
+        "p089",
+        "p156",
+        "p164"
+      ],
+      "baseline": {
+        "recall_at_5": 0.5,
+        "ndcg_at_5": 0.23719771276929622,
+        "candidate_recall": 1.0,
+        "latency_ms": 0.04666599852498621
+      },
+      "mmarco": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 0.8503449055347546,
+        "delta_recall_at_5": 0.5,
+        "delta_ndcg_at_5": 0.6131471927654584,
+        "top_5_passage_ids": [
+          "p065",
+          "p038",
+          "p062",
+          "p063",
+          "p093"
+        ],
+        "rerank_ms": 680.9305829956429,
+        "latency_ms": 680.9772489941679
+      },
+      "rubert": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 0.8503449055347546,
+        "delta_recall_at_5": 0.5,
+        "delta_ndcg_at_5": 0.6131471927654584,
+        "top_5_passage_ids": [
+          "p065",
+          "p038",
+          "p062",
+          "p063",
+          "p093"
+        ],
+        "rerank_ms": 1460.8740830008173,
+        "latency_ms": 1460.9207489993423
+      }
+    },
+    {
+      "query_id": "q50",
+      "candidate_count": 20,
+      "candidate_passage_ids": [
+        "p066",
+        "p087",
+        "p029",
+        "p030",
+        "p116",
+        "p094",
+        "p068",
+        "p067",
+        "p117",
+        "p089",
+        "p131",
+        "p019",
+        "p004",
+        "p079",
+        "p026",
+        "p049",
+        "p167",
+        "p166",
+        "p164",
+        "p161"
+      ],
+      "baseline": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "candidate_recall": 1.0,
+        "latency_ms": 0.03129099786747247
+      },
+      "mmarco": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "delta_recall_at_5": 0.0,
+        "delta_ndcg_at_5": 0.0,
+        "top_5_passage_ids": [
+          "p066",
+          "p029",
+          "p087",
+          "p067",
+          "p117"
+        ],
+        "rerank_ms": 608.3142920033424,
+        "latency_ms": 608.3455830012099
+      },
+      "rubert": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "delta_recall_at_5": 0.0,
+        "delta_ndcg_at_5": 0.0,
+        "top_5_passage_ids": [
+          "p066",
+          "p029",
+          "p087",
+          "p067",
+          "p117"
+        ],
+        "rerank_ms": 1451.8785830005072,
+        "latency_ms": 1451.9098739983747
+      }
+    },
+    {
+      "query_id": "q51",
+      "candidate_count": 20,
+      "candidate_passage_ids": [
+        "p067",
+        "p087",
+        "p066",
+        "p128",
+        "p065",
+        "p159",
+        "p037",
+        "p127",
+        "p030",
+        "p029",
+        "p093",
+        "p096",
+        "p122",
+        "p046",
+        "p090",
+        "p099",
+        "p033",
+        "p017",
+        "p062",
+        "p101"
+      ],
+      "baseline": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "candidate_recall": 1.0,
+        "latency_ms": 0.01875000452855602
+      },
+      "mmarco": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "delta_recall_at_5": 0.0,
+        "delta_ndcg_at_5": 0.0,
+        "top_5_passage_ids": [
+          "p067",
+          "p087",
+          "p066",
+          "p029",
+          "p065"
+        ],
+        "rerank_ms": 88.11108300142223,
+        "latency_ms": 88.12983300595079
+      },
+      "rubert": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "delta_recall_at_5": 0.0,
+        "delta_ndcg_at_5": 0.0,
+        "top_5_passage_ids": [
+          "p067",
+          "p087",
+          "p029",
+          "p065",
+          "p159"
+        ],
+        "rerank_ms": 258.26579100248637,
+        "latency_ms": 258.2845410070149
+      }
+    },
+    {
+      "query_id": "q52",
+      "candidate_count": 10,
+      "candidate_passage_ids": [
+        "p068",
+        "p102",
+        "p151",
+        "p072",
+        "p117",
+        "p087",
+        "p062",
+        "p006",
+        "p167",
+        "p166"
+      ],
+      "baseline": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "candidate_recall": 1.0,
+        "latency_ms": 0.006791997293476015
+      },
+      "mmarco": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "delta_recall_at_5": 0.0,
+        "delta_ndcg_at_5": 0.0,
+        "top_5_passage_ids": [
+          "p068",
+          "p151",
+          "p087",
+          "p117",
+          "p102"
+        ],
+        "rerank_ms": 276.05441700143274,
+        "latency_ms": 276.0612089987262
+      },
+      "rubert": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "delta_recall_at_5": 0.0,
+        "delta_ndcg_at_5": 0.0,
+        "top_5_passage_ids": [
+          "p068",
+          "p117",
+          "p151",
+          "p166",
+          "p062"
+        ],
+        "rerank_ms": 647.1300420016632,
+        "latency_ms": 647.1368339989567
+      }
+    },
+    {
+      "query_id": "q53",
+      "candidate_count": 20,
+      "candidate_passage_ids": [
+        "p070",
+        "p069",
+        "p143",
+        "p137",
+        "p136",
+        "p006",
+        "p022",
+        "p021",
+        "p089",
+        "p161",
+        "p019",
+        "p107",
+        "p158",
+        "p142",
+        "p110",
+        "p118",
+        "p116",
+        "p109",
+        "p104",
+        "p131"
+      ],
+      "baseline": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 0.6309297535714575,
+        "candidate_recall": 1.0,
+        "latency_ms": 0.017958001990336925
+      },
+      "mmarco": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "delta_recall_at_5": 0.0,
+        "delta_ndcg_at_5": 0.36907024642854247,
+        "top_5_passage_ids": [
+          "p069",
+          "p070",
+          "p021",
+          "p022",
+          "p136"
+        ],
+        "rerank_ms": 113.649582999642,
+        "latency_ms": 113.66754100163234
+      },
+      "rubert": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 0.6309297535714575,
+        "delta_recall_at_5": 0.0,
+        "delta_ndcg_at_5": 0.0,
+        "top_5_passage_ids": [
+          "p070",
+          "p069",
+          "p022",
+          "p021",
+          "p136"
+        ],
+        "rerank_ms": 264.27845799480565,
+        "latency_ms": 264.296415996796
+      }
+    },
+    {
+      "query_id": "q54",
+      "candidate_count": 20,
+      "candidate_passage_ids": [
+        "p070",
+        "p021",
+        "p022",
+        "p136",
+        "p069",
+        "p164",
+        "p152",
+        "p160",
+        "p150",
+        "p137",
+        "p030",
+        "p079",
+        "p077",
+        "p032",
+        "p008",
+        "p009",
+        "p121",
+        "p147",
+        "p133",
+        "p144"
+      ],
+      "baseline": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "candidate_recall": 1.0,
+        "latency_ms": 0.019999999494757503
+      },
+      "mmarco": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "delta_recall_at_5": 0.0,
+        "delta_ndcg_at_5": 0.0,
+        "top_5_passage_ids": [
+          "p070",
+          "p022",
+          "p021",
+          "p164",
+          "p069"
+        ],
+        "rerank_ms": 621.7890000043553,
+        "latency_ms": 621.8090000038501
+      },
+      "rubert": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "delta_recall_at_5": 0.0,
+        "delta_ndcg_at_5": 0.0,
+        "top_5_passage_ids": [
+          "p070",
+          "p021",
+          "p022",
+          "p069",
+          "p164"
+        ],
+        "rerank_ms": 1105.9915000005276,
+        "latency_ms": 1106.0115000000224
+      }
+    },
+    {
+      "query_id": "q55",
+      "candidate_count": 20,
+      "candidate_passage_ids": [
+        "p071",
+        "p115",
+        "p079",
+        "p093",
+        "p140",
+        "p154",
+        "p110",
+        "p086",
+        "p100",
+        "p101",
+        "p041",
+        "p028",
+        "p060",
+        "p135",
+        "p120",
+        "p152",
+        "p037",
+        "p132",
+        "p167",
+        "p131"
+      ],
+      "baseline": {
+        "recall_at_5": 0.5,
+        "ndcg_at_5": 0.6131471927654584,
+        "candidate_recall": 0.5,
+        "latency_ms": 0.016333004168700427
+      },
+      "mmarco": {
+        "recall_at_5": 0.5,
+        "ndcg_at_5": 0.6131471927654584,
+        "delta_recall_at_5": 0.0,
+        "delta_ndcg_at_5": 0.0,
+        "top_5_passage_ids": [
+          "p071",
+          "p086",
+          "p093",
+          "p079",
+          "p140"
+        ],
+        "rerank_ms": 613.4359170027892,
+        "latency_ms": 613.4522500069579
+      },
+      "rubert": {
+        "recall_at_5": 0.5,
+        "ndcg_at_5": 0.6131471927654584,
+        "delta_recall_at_5": 0.0,
+        "delta_ndcg_at_5": 0.0,
+        "top_5_passage_ids": [
+          "p071",
+          "p131",
+          "p167",
+          "p041",
+          "p079"
+        ],
+        "rerank_ms": 1203.0072499983362,
+        "latency_ms": 1203.023583002505
+      }
+    },
+    {
+      "query_id": "q56",
+      "candidate_count": 7,
+      "candidate_passage_ids": [
+        "p163",
+        "p069",
+        "p071",
+        "p093",
+        "p065",
+        "p168",
+        "p164"
+      ],
+      "baseline": {
+        "recall_at_5": 0.0,
+        "ndcg_at_5": 0.0,
+        "candidate_recall": 0.5,
+        "latency_ms": 0.006333000783342868
+      },
+      "mmarco": {
+        "recall_at_5": 0.5,
+        "ndcg_at_5": 0.6131471927654584,
+        "delta_recall_at_5": 0.5,
+        "delta_ndcg_at_5": 0.6131471927654584,
+        "top_5_passage_ids": [
+          "p168",
+          "p164",
+          "p065",
+          "p069",
+          "p093"
+        ],
+        "rerank_ms": 226.084042005823,
+        "latency_ms": 226.09037500660634
+      },
+      "rubert": {
+        "recall_at_5": 0.5,
+        "ndcg_at_5": 0.6131471927654584,
+        "delta_recall_at_5": 0.5,
+        "delta_ndcg_at_5": 0.6131471927654584,
+        "top_5_passage_ids": [
+          "p168",
+          "p164",
+          "p069",
+          "p163",
+          "p071"
+        ],
+        "rerank_ms": 411.04191599879414,
+        "latency_ms": 411.0482489995775
+      }
+    },
+    {
+      "query_id": "q57",
+      "candidate_count": 20,
+      "candidate_passage_ids": [
+        "p073",
+        "p100",
+        "p066",
+        "p047",
+        "p004",
+        "p086",
+        "p028",
+        "p013",
+        "p085",
+        "p093",
+        "p090",
+        "p007",
+        "p065",
+        "p098",
+        "p166",
+        "p014",
+        "p017",
+        "p165",
+        "p167",
+        "p077"
+      ],
+      "baseline": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "candidate_recall": 1.0,
+        "latency_ms": 0.028583002858795226
+      },
+      "mmarco": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "delta_recall_at_5": 0.0,
+        "delta_ndcg_at_5": 0.0,
+        "top_5_passage_ids": [
+          "p073",
+          "p167",
+          "p085",
+          "p086",
+          "p007"
+        ],
+        "rerank_ms": 654.7673329987447,
+        "latency_ms": 654.7959160016035
+      },
+      "rubert": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "delta_recall_at_5": 0.0,
+        "delta_ndcg_at_5": 0.0,
+        "top_5_passage_ids": [
+          "p073",
+          "p007",
+          "p098",
+          "p047",
+          "p167"
+        ],
+        "rerank_ms": 3023.415791001753,
+        "latency_ms": 3023.4443740046117
+      }
+    },
+    {
+      "query_id": "q58",
+      "candidate_count": 2,
+      "candidate_passage_ids": [
+        "p146",
+        "p074"
+      ],
+      "baseline": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 0.6309297535714575,
+        "candidate_recall": 1.0,
+        "latency_ms": 0.0036249984987080097
+      },
+      "mmarco": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "delta_recall_at_5": 0.0,
+        "delta_ndcg_at_5": 0.36907024642854247,
+        "top_5_passage_ids": [
+          "p074",
+          "p146"
+        ],
+        "rerank_ms": 12.155999997048639,
+        "latency_ms": 12.159624995547347
+      },
+      "rubert": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "delta_recall_at_5": 0.0,
+        "delta_ndcg_at_5": 0.36907024642854247,
+        "top_5_passage_ids": [
+          "p074",
+          "p146"
+        ],
+        "rerank_ms": 801.7669160035439,
+        "latency_ms": 801.7705410020426
+      }
+    },
+    {
+      "query_id": "q59",
+      "candidate_count": 20,
+      "candidate_passage_ids": [
+        "p100",
+        "p110",
+        "p072",
+        "p075",
+        "p025",
+        "p165",
+        "p089",
+        "p167",
+        "p164",
+        "p038",
+        "p131",
+        "p019",
+        "p004",
+        "p041",
+        "p079",
+        "p026",
+        "p049",
+        "p168",
+        "p166",
+        "p161"
+      ],
+      "baseline": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 0.43067655807339306,
+        "candidate_recall": 1.0,
+        "latency_ms": 0.03029200161108747
+      },
+      "mmarco": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "delta_recall_at_5": 0.0,
+        "delta_ndcg_at_5": 0.5693234419266069,
+        "top_5_passage_ids": [
+          "p075",
+          "p025",
+          "p038",
+          "p168",
+          "p161"
+        ],
+        "rerank_ms": 678.5453750053421,
+        "latency_ms": 678.5756670069532
+      },
+      "rubert": {
+        "recall_at_5": 1.0,
+        "ndcg_at_5": 0.6309297535714575,
+        "delta_recall_at_5": 0.0,
+        "delta_ndcg_at_5": 0.20025319549806447,
+        "top_5_passage_ids": [
+          "p025",
+          "p075",
+          "p168",
+          "p161",
+          "p079"
+        ],
+        "rerank_ms": 1530.1090419961838,
+        "latency_ms": 1530.139333997795
+      }
+    },
+    {
+      "query_id": "q60",
+      "candidate_count": 20,
+      "candidate_passage_ids": [
+        "p070",
+        "p100",
+        "p101",
+        "p060",
+        "p135",
+        "p120",
+        "p152",
+        "p037",
+        "p115",
+        "p132",
+        "p131",
+        "p005",
+        "p058",
+        "p096",
+        "p032",
+        "p021",
+        "p038",
+        "p167",
+        "p165",
+        "p164"
+      ],
+      "baseline": {
+        "recall_at_5": 0.0,
+        "ndcg_at_5": 0.0,
+        "candidate_recall": 0.0,
+        "latency_ms": 0.00904199987417087
+      },
+      "mmarco": {
+        "recall_at_5": 0.0,
+        "ndcg_at_5": 0.0,
+        "delta_recall_at_5": 0.0,
+        "delta_ndcg_at_5": 0.0,
+        "top_5_passage_ids": [
+          "p120",
+          "p070",
+          "p152",
+          "p096",
+          "p164"
+        ],
+        "rerank_ms": 618.4032919991296,
+        "latency_ms": 618.4123339990037
+      },
+      "rubert": {
+        "recall_at_5": 0.0,
+        "ndcg_at_5": 0.0,
+        "delta_recall_at_5": 0.0,
+        "delta_ndcg_at_5": 0.0,
+        "top_5_passage_ids": [
+          "p167",
+          "p164",
+          "p120",
+          "p058",
+          "p101"
+        ],
+        "rerank_ms": 1439.7982500013313,
+        "latency_ms": 1439.8072920012055
+      }
+    }
+  ]
+}
