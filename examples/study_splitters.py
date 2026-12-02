@@ -11,6 +11,19 @@ BUDGETS = (380, 600)
 MIN_CHARS = 120
 
 
+def pack_sentences(text: str, max_chars: int) -> list[tuple[int, int]]:
+    """Pack consecutive complete sentences up to a size cap; cite original offsets."""
+    if max_chars < 1:
+        raise ValueError("max_chars must be positive")
+    spans = []
+    for left, right in _unit_spans(text, max_chars):
+        if spans and right - spans[-1][0] <= max_chars:
+            spans[-1] = (spans[-1][0], right)
+        else:
+            spans.append((left, right))
+    return spans
+
+
 class StudySplitters:
     """Cache sentence vectors independently from embeddings used for retrieval."""
 
@@ -39,8 +52,7 @@ class StudySplitters:
             return [(a, min(a + max_chars, len(text))) for a in range(0, len(text), max_chars)
                     if text[a:a + max_chars].strip()]
         if mode == "sentences":
-            return list(semantic_spans(text, embed=lambda units: [[1.0]] * len(units),
-                                       max_chars=max_chars, min_chars=MIN_CHARS, threshold=-1))
+            return pack_sentences(text, max_chars)
 
         prefix = mode.split("-")[0]
         cache = self.vectors[prefix]
