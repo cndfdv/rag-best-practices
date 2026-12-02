@@ -6,6 +6,7 @@
 |---|---|
 | Найти ответ в своей книге Excel или регламенте Word | Быстрый старт ниже. Замените каталог примера путём к своему файлу |
 | Выбрать между pgvector, Qdrant, OpenSearch и Faiss | [Сравнение движков и критерии выбора](docs/choices.md#где-хранить-поисковый-индекс) |
+| Сравнить скорость и полноту pgvector и Qdrant на одинаковых векторах | [Стенд Docker, результаты с фильтром и без](docs/vector-benchmark.md) |
 | Выбрать эмбеддер для русского языка и CPU | [Результаты E5-small и USER-bge-m3 из models_comparison](docs/choices.md) |
 | Решить, окупится ли реранкер | [BM25, mMARCO MiniLM и DiTy RuBERT на одних кандидатах](docs/rerank-benchmark.md) |
 | Оценить свою конфигурацию | [Пример парной оценки](examples/compare.py) и [формат разметки](examples/data/queries.jsonl) |
