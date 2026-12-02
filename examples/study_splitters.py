@@ -4,24 +4,12 @@ from collections.abc import Iterable
 import numpy as np
 
 from ragkit.langchain import E5Embeddings
-from ragkit.semantic import _cosine, _unit_spans, _unit_vector, semantic_spans
+from ragkit.semantic import _cosine, _unit_vector, semantic_spans
+from ragkit.sentences import _unit_spans, pack_sentences
 
 MODES = ("fixed", "sentences", "passage-078", "query-078", "query-p80")
 BUDGETS = (380, 600)
 MIN_CHARS = 120
-
-
-def pack_sentences(text: str, max_chars: int) -> list[tuple[int, int]]:
-    """Pack consecutive complete sentences up to a size cap; cite original offsets."""
-    if max_chars < 1:
-        raise ValueError("max_chars must be positive")
-    spans = []
-    for left, right in _unit_spans(text, max_chars):
-        if spans and right - spans[-1][0] <= max_chars:
-            spans[-1] = (spans[-1][0], right)
-        else:
-            spans.append((left, right))
-    return spans
 
 
 class StudySplitters:
@@ -52,7 +40,7 @@ class StudySplitters:
             return [(a, min(a + max_chars, len(text))) for a in range(0, len(text), max_chars)
                     if text[a:a + max_chars].strip()]
         if mode == "sentences":
-            return pack_sentences(text, max_chars)
+            return pack_sentences(text, max_chars=max_chars)
 
         prefix = mode.split("-")[0]
         cache = self.vectors[prefix]

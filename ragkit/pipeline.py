@@ -3,21 +3,28 @@
 from collections.abc import Iterator, Mapping
 from operator import itemgetter
 from pathlib import Path
+from typing import Literal
 
 from langchain_core.documents import Document
 from langchain_core.embeddings import Embeddings
-from langchain_core.vectorstores import InMemoryVectorStore
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.retrievers import BaseRetriever
-from langchain_core.runnables import Runnable, RunnableBranch, RunnableLambda, RunnableParallel
-from langchain_core.runnables import RunnablePassthrough
+from langchain_core.runnables import (
+    Runnable,
+    RunnableBranch,
+    RunnableLambda,
+    RunnableParallel,
+    RunnablePassthrough,
+)
+from langchain_core.vectorstores import InMemoryVectorStore
 
 from . import chunk_file
-from .answer import Answer, _QUESTION_PROMPT, _SYSTEM_PROMPT, _abstain, _validate_answer
+from .answer import _QUESTION_PROMPT, _SYSTEM_PROMPT, Answer, _abstain, _validate_answer
 from .context import Evidence, build_context
 from .langchain import from_document, to_document
+from .sentences import ProseSplitter
 from .strategies import SemanticPolicy
 
 
@@ -26,10 +33,13 @@ def load_documents(
     *,
     source: str,
     semantic: SemanticPolicy | None = None,
+    split_prose: ProseSplitter | Literal["auto"] | None = "auto",
     max_chars: int = 1200,
 ) -> Iterator[Document]:
     """Load a local file as LangChain documents with stable source metadata."""
-    for chunk in chunk_file(path, source=source, semantic=semantic, max_chars=max_chars):
+    for chunk in chunk_file(
+        path, source=source, semantic=semantic, split_prose=split_prose, max_chars=max_chars,
+    ):
         yield to_document(chunk)
 
 
@@ -83,6 +93,7 @@ def build_file_rag(
     embeddings: Embeddings,
     chat_model: BaseChatModel,
     semantic: SemanticPolicy | None = None,
+    split_prose: ProseSplitter | Literal["auto"] | None = "auto",
     chunk_chars: int = 1200,
     context_chars: int = 6000,
     k: int = 5,
@@ -96,7 +107,9 @@ def build_file_rag(
         raise ValueError("k must be positive")
     store = InMemoryVectorStore(embeddings)
     for source, path in files.items():
-        documents = list(load_documents(path, source=source, semantic=semantic, max_chars=chunk_chars))
+        documents = list(load_documents(
+            path, source=source, semantic=semantic, split_prose=split_prose, max_chars=chunk_chars,
+        ))
         if documents:
             store.add_documents(documents)
     return build_rag(store.as_retriever(search_kwargs={"k": k}), chat_model, max_chars=context_chars)

@@ -5,7 +5,7 @@
 | Вопрос проекта | Что прочитать | Что взять в работу |
 |---|---|---|
 | Как встроить полный RAG в существующее приложение? | [Перенос исходников и сборка цепочки](docs/implementation.md) | [Загрузка LangChain Document и цепочка для retriever и чат-модели](ragkit/pipeline.py) |
-| Как разделить регламент, таблицу или сплошной текст? | [Выбор чанкинга по форме доказательства](docs/chunking.md) | [Структура DOCX и XLSX](ragkit/office.py) · [Семантические границы без LLM](ragkit/semantic.py) |
+| Как разделить регламент, таблицу или сплошной текст? | [Выбор чанкинга по форме доказательства](docs/chunking.md) · [Проверка на шести реальных документах](docs/real-files.md) | [Структура DOCX и XLSX](ragkit/office.py) · [Упаковка предложений без модели](ragkit/sentences.py) |
 | Стоит ли включать семантический чанкинг на моих документах? | [200 вопросов SberQuAD](docs/sberquad-method.md) · [Правила и исключения](docs/internal-study.md) | [Сравниваемые алгоритмы](examples/study_splitters.py) · [Обзор исследований](docs/semantic-literature.md) |
 | Как выбрать эмбеддер, гибридный поиск и хранилище? | [Критерии выбора и замеры из models_comparison](docs/choices.md) | [Гибридный поиск](ragkit/search.py) · [Полнота pgvector и Qdrant при фильтрации](docs/vector-benchmark.md) |
 | Поможет ли реранкер? | [Выдача BM25 до и после двух реранкеров](docs/rerank-benchmark.md) | [Парная оценка на одних кандидатах](ragkit/evaluation.py) |

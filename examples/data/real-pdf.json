@@ -1,0 +1,95 @@
+{
+  "sources": {
+    "qu": {
+      "url": "https://aclanthology.org/2025.findings-naacl.114.pdf",
+      "sha256": "6e6b45b3d08b08f514df36544bd15564dc9153e56d0313a811f83246764e8657"
+    },
+    "bennani": {
+      "url": "https://arxiv.org/pdf/2601.14123v1",
+      "sha256": "09f59a7dec8cdb682031851add13982faa01c7030a19577a39cf21e38e167c90"
+    }
+  },
+  "cases": [
+    {
+      "id": "Q1",
+      "source": "qu",
+      "page": 3,
+      "query": "In the document retrieval experiment, how many queries were randomly sampled from each dataset and which retrieval depths were tested?",
+      "answer": "100 вопросов на каждый набор, k = 1, 3, 5, 10.",
+      "number": "100",
+      "start": "We randomly sampled 100",
+      "end": "[1, 3, 5, 10]"
+    },
+    {
+      "id": "Q2",
+      "source": "qu",
+      "page": 3,
+      "query": "Which generative model was used for answer generation and how many retrieved chunks were given to it?",
+      "answer": "В разделе 3.3 вход GPT-4o-mini составляли первые пять найденных фрагментов.",
+      "number": "5",
+      "start": "gpt-4o-mini as the generative model",
+      "end": "as input for the LLM"
+    },
+    {
+      "id": "Q3",
+      "source": "qu",
+      "page": 4,
+      "query": "In Table 1, what document retrieval F1@5 percentage did the Breakpoint chunker achieve on stitched NQ?",
+      "answer": "Таблица 1, F1@5 поиска документов (%), NQ со звёздочкой (склеенные документы), столбец Breakpoint — 63.93.",
+      "number": "63.93",
+      "start": "Dataset Fixed-size Breakpoint Clustering",
+      "end": "marked with * are stitched",
+      "row": "NQ* 43.79 63.93 41.01"
+    },
+    {
+      "id": "Q4",
+      "source": "qu",
+      "page": 4,
+      "query": "In Table 2, what evidence retrieval F1@5 percentage did the Breakpoint chunker achieve on ConditionalQA?",
+      "answer": "Таблица 2, F1@5 поиска доказательств (%), строка ConditionalQA, столбец Breakpoint — 19.83.",
+      "number": "19.83",
+      "start": "Dataset Fixed-size Breakpoint Clustering",
+      "end": "Table 2: F1@5 for Evidence Retrieval (%)",
+      "row": "ConditionalQA 18.23 19.83 19.14"
+    },
+    {
+      "id": "B1",
+      "source": "bennani",
+      "page": 1,
+      "query": "For semantic chunking, which embedding model and cosine similarity threshold determine whether adjacent sentences are merged?",
+      "answer": "Соседние предложения объединяют при косинусном сходстве all-MiniLM-L12-v2 строго выше 0.5.",
+      "number": "0.5",
+      "start": "adjacent sentences are merged",
+      "end": "exceeds 0.5"
+    },
+    {
+      "id": "B2",
+      "source": "bennani",
+      "page": 1,
+      "query": "For generation and abstention, what decoding temperature is used and what should the model output given insufficient context?",
+      "answer": "Температура декодирования 0.1; при недостаточном контексте модель должна выдать NONE.",
+      "number": "0.1",
+      "start": "low-temperature decoding",
+      "end": "‘NONE’"
+    },
+    {
+      "id": "B3",
+      "source": "bennani",
+      "page": 2,
+      "query": "In Figure 2 at 5000 context tokens, chunk size 300 and zero overlap, what mean BERTScore does the Semantic method achieve?",
+      "answer": "На правой панели рис. 2 при C=5000, S=300 и O=0 средний BERTScore точки Semantic равен 0.609.",
+      "number": "0.609",
+      "layout_loss": "The Figure 2 plain text separates axis labels from the labelled points. It does not encode the x-coordinate linking Semantic to 0.609."
+    },
+    {
+      "id": "B4",
+      "source": "bennani",
+      "page": 2,
+      "query": "By what factor does a twenty percent overlap ratio inflate chunk count and index size?",
+      "answer": "При доле перекрытия 0.2 количество фрагментов и размер индекса возрастают в 1.25 раза.",
+      "number": "1.25",
+      "start": "for overlap ratio",
+      "end": "1.25× more chunks"
+    }
+  ]
+}

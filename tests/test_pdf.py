@@ -39,9 +39,11 @@ def test_pdf_chunks_remain_bounded_and_cite_original_pages(tmp_path):
     _write_pdf(path, [None, "Invoice payment approval", None, "Travel reimbursement"])
 
     with pytest.warns(UserWarning, match=r"'policy'.*page:1, page:3"):
-        chunks = list(chunk_pdf(path, source="policy", max_chars=12))
+        chunks = list(chunk_pdf(path, source="policy", max_chars=12, split_prose=None))
+    from ragkit import chunk_file
+
     with pytest.warns(UserWarning):
-        repeated = list(chunk_pdf(path, source="policy", max_chars=12))
+        repeated = list(chunk_file(path, source="policy", max_chars=12))
 
     assert chunks == repeated
     assert [(chunk.text, chunk.locator) for chunk in chunks] == [
@@ -74,13 +76,15 @@ def test_pdf_invalid_chunk_size_fails_before_reading(tmp_path):
         list(chunk_pdf(tmp_path / "missing.pdf", source="policy", max_chars=0))
 
 
-def test_semantic_pdf_never_groups_different_pages(tmp_path):
-    from ragkit import SemanticPolicy, chunk_file
+@pytest.mark.parametrize("use_semantic", [False, True])
+def test_pdf_never_groups_different_pages(tmp_path, use_semantic):
+    from ragkit import SemanticPolicy, chunk_file, pack_sentences
 
     path = tmp_path / "policy.pdf"
     _write_pdf(path, ["Travel reimbursement.", "Travel exception."])
     policy = SemanticPolicy(lambda texts: [[1.0]] * len(texts))
-    chunks = list(chunk_file(path, source="terms", semantic=policy))
+    chunks = list(chunk_file(path, source="terms", split_prose=pack_sentences,
+                             semantic=policy if use_semantic else None))
     assert [(chunk.text, chunk.locator) for chunk in chunks] == [
         ("Travel reimbursement.", "page:1/chars:0-21"),
         ("Travel exception.", "page:2/chars:0-17"),

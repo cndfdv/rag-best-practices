@@ -1,9 +1,9 @@
+import pytest
 from docx import Document
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from openpyxl import Workbook
 from openpyxl.worksheet.formula import ArrayFormula, DataTableFormula
-import pytest
 
 from ragkit.office import chunk_docx, chunk_xlsx
 
@@ -46,7 +46,7 @@ def test_xlsx_preserves_worksheet_row_and_header_context(tmp_path):
     assert all(chunk.source == "budget" for chunk in chunks)
 
 
-def test_docx_preserves_body_order_section_paths_and_table_rows(tmp_path):
+def test_legacy_docx_preserves_body_order_section_paths_and_table_rows(tmp_path):
     document = Document()
     document.add_paragraph("Введение")
     document.add_heading("Условия", level=1)
@@ -63,7 +63,7 @@ def test_docx_preserves_body_order_section_paths_and_table_rows(tmp_path):
     path = tmp_path / "terms.docx"
     document.save(path)
 
-    chunks = list(chunk_docx(path, source="terms"))
+    chunks = list(chunk_docx(path, source="terms", split_prose=None))
 
     assert [chunk.text for chunk in chunks] == [
         "Введение",
@@ -340,3 +340,60 @@ def test_docx_semantic_tiny_budget_maps_each_fragment_back_to_untrimmed_text(tmp
         assert original[start:end] == chunk.text
         previous = end
     assert original[previous:].strip() == ""
+
+
+def test_xlsx_data_rows_repeat_selected_sheet_preamble(tmp_path):
+    workbook = Workbook()
+    for title, unit in [("Лимиты", "рубли"), ("Длительность", "дни")]:
+        sheet = workbook.active if title == "Лимиты" else workbook.create_sheet()
+        sheet.title = title
+        for row in [[unit], [], ["2024"], ["Регион", "Лимит"], ["Север", 20]]:
+            sheet.append(row)
+    path = tmp_path / "report.xlsx"
+    workbook.save(path)
+
+    chunks = list(chunk_xlsx(path, source="report", header_row=4, context_rows=(1, 3)))
+    data = [chunk for chunk in chunks if chunk.locator.endswith("!row:5")]
+    assert [chunk.text for chunk in data] == [
+        "Лимиты · Row 5\nрубли\n2024\nРегион: Север | Лимит: 20",
+        "Длительность · Row 5\nдни\n2024\nРегион: Север | Лимит: 20",
+    ]
+    with pytest.raises(ValueError, match="context_rows"):
+        list(chunk_xlsx(path, source="report", header_row=4, context_rows=(4,)))
+
+    fragments = list(
+        chunk_xlsx(path, source="report", header_row=4, context_rows=(1, 3), max_chars=43)
+    )
+    data = [chunk for chunk in fragments if "!row:5" in chunk.locator]
+    assert len(data) > 2
+    assert all(len(chunk.text) <= 43 and "\n2024\n" in chunk.text for chunk in data)
+    with pytest.raises(ValueError, match="max_chars is too small for context_rows"):
+        list(chunk_xlsx(path, source="report", header_row=4, context_rows=(1, 3), max_chars=10))
+
+
+def test_default_docx_loads_rule_and_exception_as_one_langchain_document(tmp_path):
+    from ragkit.pipeline import load_documents
+
+    doc = Document()
+    doc.add_heading("Лимиты", level=1)
+    doc.add_paragraph("  Заявку подают в пятницу.")
+    doc.add_paragraph("Для филиала срок — среда. ")
+    table = doc.add_table(rows=1, cols=1)
+    table.cell(0, 0).text = "Сумма"
+    doc.add_heading("Оплата", level=1)
+    doc.add_paragraph("Счёт подтверждает бухгалтер.")
+    path = tmp_path / "limits.docx"
+    doc.save(path)
+
+    chunks = list(load_documents(path, source="limits"))
+    assert [chunk.page_content for chunk in chunks] == [
+        "Лимиты",
+        "Лимиты\nЗаявку подают в пятницу.\n\nДля филиала срок — среда.",
+        "Лимиты\nСумма",
+        "Оплата",
+        "Оплата\nСчёт подтверждает бухгалтер.",
+    ]
+    assert chunks[1].metadata["locator"] == (
+        f"body:2/paragraph@2-body:3/paragraph@{len('Для филиала срок — среда.')}"
+    )
+    assert chunks[2].metadata["locator"] == "body:4/table/row:1"

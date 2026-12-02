@@ -16,7 +16,7 @@ import torch
 
 from examples.study_splitters import BUDGETS, MIN_CHARS, MODES, StudySplitters
 from ragkit.langchain import E5Embeddings
-from ragkit.semantic import _sentence_spans
+from ragkit.sentences import _sentence_spans
 
 DATA_REVISION = "deb870ee29b280657470f2c3851e9b23899fdbc3"
 DATA_HASH = "6a2617d1212cb32e26e5a19f95a3e36a9c89fca8e60f6bcc9fe363ea78610d6f"

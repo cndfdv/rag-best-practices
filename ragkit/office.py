@@ -14,6 +14,7 @@ from openpyxl.utils import get_column_letter, quote_sheetname
 from openpyxl.worksheet.formula import ArrayFormula, DataTableFormula
 
 from .core import Chunk
+from .sentences import ProseSplitter, pack_sentences
 from .strategies import SemanticPolicy
 
 
@@ -47,7 +48,7 @@ def _bounded_parts(body: str, context: str, max_chars: int) -> Iterator[str]:
 
 
 def _row_parts(
-    cells: list[tuple[str, str]], context: str, max_chars: int
+    cells: list[tuple[str, str]], context: str, max_chars: int, *, preserve_context: bool = False
 ) -> Iterator[str]:
     """Pack labeled cells and repeat their labels if a value spans parts."""
     fields = [(f"{label}: " if label else "", value) for label, value in cells]
@@ -60,9 +61,14 @@ def _row_parts(
         yield prefix + row
         return
 
-    if len(prefix) > max_chars // 2:
+    if not preserve_context and len(prefix) > max_chars // 2:
         prefix = ""
     budget = max_chars - len(prefix)
+    if preserve_context and any(len(label) >= budget for label, _ in fields):
+        raise ValueError(
+            "max_chars is too small for context_rows and the column label "
+            f"at {context.splitlines()[0]}; increase max_chars or select fewer context rows"
+        )
     pending = ""
     for label, value in fields:
         field = label + value
@@ -106,6 +112,7 @@ def chunk_xlsx(
     source: str,
     max_chars: int = 1200,
     header_row: int = 1,
+    context_rows: tuple[int, ...] = (),
     formula_values: Literal["expression", "cached"] = "expression",
 ) -> Iterator[Chunk]:
     """Read worksheets in workbook order using a shared 1-based header row.
@@ -115,6 +122,9 @@ def chunk_xlsx(
     formulas appear as expressions. Use formula_values="cached" for saved
     results, with the original expression retained when no result is cached.
     Cached results may be stale because formulas are never recalculated here.
+    Use context_rows to repeat sheet-specific preamble rows (e.g. report unit
+    and period) in every data chunk. If these rows and a column label leave
+    no space for a value, increase max_chars or select fewer context rows.
     Wide rows split at cell boundaries where possible, and long values repeat
     their labels when they fit.
     """
@@ -122,6 +132,9 @@ def chunk_xlsx(
         raise ValueError("max_chars must be positive")
     if header_row < 1:
         raise ValueError("header_row must be positive")
+
+    if any(n < 1 or n >= header_row for n in context_rows):
+        raise ValueError("context_rows must be positive rows above header_row")
 
     if formula_values not in ("expression", "cached"):
         raise ValueError("formula_values must be 'expression' or 'cached'")
@@ -135,6 +148,7 @@ def chunk_xlsx(
             stack.callback(cached_workbook.close)
 
         for sheet in workbook.worksheets:
+            preamble: list[str] = []
             headers: dict[int, str] = {}
             sheet_position = quote_sheetname(sheet.title)
             rows = sheet.iter_rows(values_only=True)
@@ -149,6 +163,8 @@ def chunk_xlsx(
                 ]
                 if not cells:
                     continue
+                if row_number in context_rows:
+                    preamble.append(" | ".join(value for _, value in cells))
                 if row_number == header_row:
                     headers = dict(cells)
                 fields = [
@@ -160,7 +176,11 @@ def chunk_xlsx(
                     )
                     for column, value in cells
                 ]
-                parts = _row_parts(fields, f"{sheet.title} · Row {row_number}", max_chars)
+                context = f"{sheet.title} · Row {row_number}"
+                has_context = bool(preamble) and row_number > header_row
+                if has_context:
+                    context = "\n".join([context, *preamble])
+                parts = _row_parts(fields, context, max_chars, preserve_context=has_context)
                 yield from _cite(
                     parts, source=source, locator=f"sheet:{sheet_position}!row:{row_number}"
                 )
@@ -231,20 +251,18 @@ def _table_fields(table, header_rows: int | None) -> Iterator[list[tuple[str, st
                 fields.append(("", value))
                 continue
 
-            labels = dict.fromkeys(
-                label for column in columns for label in headers.get(column, ())
-            )
+            labels = dict.fromkeys(label for column in columns for label in headers.get(column, ()))
             fields.append((" > ".join(labels), value))
         yield fields
 
 
-def _semantic_paragraphs(
+def _prose_paragraphs(
     paragraphs: list[tuple[int, str]],
     *,
     context: str,
     source: str,
     max_chars: int,
-    semantic: SemanticPolicy,
+    split_prose: ProseSplitter,
 ) -> Iterator[Chunk]:
     separator = "\n\n"
     offsets = []
@@ -257,7 +275,7 @@ def _semantic_paragraphs(
     prefix = f"{context}\n" if context else ""
     if len(prefix) + len(body.strip()) > max_chars and len(prefix) > max_chars // 2:
         prefix = ""
-    for start, end in semantic.spans(body, max_chars=max_chars - len(prefix)):
+    for start, end in split_prose(body, max_chars=max_chars - len(prefix)):
         first = bisect_right(offsets, start) - 1
         last = bisect_right(offsets, end - 1) - 1
         first_position, last_position = paragraphs[first][0], paragraphs[last][0]
@@ -275,6 +293,7 @@ def chunk_docx(
     max_chars: int = 1200,
     table_header_rows: int | None = None,
     semantic: SemanticPolicy | None = None,
+    split_prose: ProseSplitter | None = pack_sentences,
 ) -> Iterator[Chunk]:
     """Read top-level body paragraphs and table rows in document order.
 
@@ -285,8 +304,9 @@ def chunk_docx(
     table labels. Horizontal merges emit one field per row, and vertical
     merges carry the value into each row.
 
-    Pass a semantic policy to group consecutive prose paragraphs within a
-    section. Headings and tables keep their structural locators. A prose
+    Consecutive prose paragraphs within a section are packed by sentence.
+    A semantic policy overrides that splitter. Use split_prose=None to keep
+    legacy paragraph chunks. Headings and tables keep structural locators. A prose
     locator records first and last top-level body block positions and
     zero-based half-open offsets into the original paragraph texts. The
     indexed text joins paragraphs with two newlines and carries section
@@ -298,6 +318,8 @@ def chunk_docx(
     if table_header_rows is not None and table_header_rows < 0:
         raise ValueError("table_header_rows must be nonnegative or None")
 
+    if semantic is not None:
+        split_prose = semantic.spans
     document = Document(path)
     headings: list[tuple[int, str]] = []
     paragraphs: list[tuple[int, str]] = []
@@ -307,16 +329,21 @@ def chunk_docx(
         is_paragraph = isinstance(block, Paragraph)
         raw_text = block.text if is_paragraph else ""
         body = raw_text.strip()
-        level = _heading_level(block) if is_paragraph and (body or semantic is not None) else None
-        if semantic is not None:
+        level = (
+            _heading_level(block) if is_paragraph and (body or split_prose is not None) else None
+        )
+        if split_prose is not None:
             if is_paragraph and level is None:
                 if body or paragraphs:
                     paragraphs.append((position, raw_text))
                 continue
             if paragraphs:
-                yield from _semantic_paragraphs(
-                    paragraphs, context=context, source=source,
-                    max_chars=max_chars, semantic=semantic,
+                yield from _prose_paragraphs(
+                    paragraphs,
+                    context=context,
+                    source=source,
+                    max_chars=max_chars,
+                    split_prose=split_prose,
                 )
                 paragraphs.clear()
         if is_paragraph:
@@ -335,8 +362,12 @@ def chunk_docx(
                     locator=f"{locator}/table/row:{row_number}",
                 )
 
-    if semantic is not None and paragraphs:
+    if split_prose is not None and paragraphs:
         context = " > ".join(title for _, title in headings)
-        yield from _semantic_paragraphs(
-            paragraphs, context=context, source=source, max_chars=max_chars, semantic=semantic,
+        yield from _prose_paragraphs(
+            paragraphs,
+            context=context,
+            source=source,
+            max_chars=max_chars,
+            split_prose=split_prose,
         )

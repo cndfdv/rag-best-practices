@@ -1,9 +1,10 @@
 """Pack nearby lines within a section and keep citations to the original lines."""
+import re
 from collections.abc import Iterator
 from pathlib import Path
-import re
 
 from .core import Chunk
+from .sentences import ProseSplitter, pack_sentences
 from .strategies import SemanticPolicy
 
 
@@ -118,13 +119,21 @@ def _markdown_blocks(text: str):
 
 
 def chunk_plain(
-    path: Path, *, source: str, max_chars: int = 1200, semantic: SemanticPolicy | None = None,
+    path: Path, *, source: str, max_chars: int = 1200,
+    semantic: SemanticPolicy | None = None,
+    split_prose: ProseSplitter | None = pack_sentences,
 ) -> Iterator[Chunk]:
-    """In semantic mode, cite offsets in the decoded UTF-8 text, excluding its BOM."""
+    """Pack prose within each section and cite decoded UTF-8 offsets (excluding BOM).
+
+    A semantic policy takes precedence over split_prose. Use split_prose=None
+    for the older line-based boundaries and locators.
+    """
     with path.open(encoding="utf-8-sig", newline="") as stream:
         text = stream.read()
     markdown = path.suffix.lower() == ".md"
-    if semantic is None:
+    if semantic is not None:
+        split_prose = semantic.spans
+    if split_prose is None:
         yield from chunk_text(text, source=source, max_chars=max_chars, markdown=markdown)
         return
     if max_chars < 1:
@@ -137,7 +146,7 @@ def chunk_plain(
             prefix = ""
         budget = max_chars - len(prefix)
         if kind == "prose":
-            spans = semantic.spans(body, max_chars=budget)
+            spans = split_prose(body, max_chars=budget)
         else:
             spans = ((i, min(i + budget, len(body))) for i in range(0, len(body), budget))
         for left, right in spans:

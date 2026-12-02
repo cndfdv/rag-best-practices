@@ -51,7 +51,7 @@ def test_load_documents_and_real_vector_retriever_produce_resolvable_citation(tm
     assert answer.citations == {"S1": from_document(documents[0])}
     assert answer == answer_question(question, [from_document(documents[0])], model)
     assert question in capture.messages[0][-1].text
-    assert "[S1] hr/policy.txt · lines:1-1" in capture.messages[0][-1].text
+    assert "[S1] hr/policy.txt · chars:0-37" in capture.messages[0][-1].text
     assert "Такси" not in capture.messages[0][-1].text
 
 
@@ -93,6 +93,7 @@ def test_empty_or_over_budget_evidence_bypasses_the_chat_model(tmp_path):
 def test_complete_file_rag_joins_loader_index_retriever_and_chat(tmp_path):
     from langchain_core.embeddings import Embeddings
     from langchain_core.language_models.fake_chat_models import FakeListChatModel
+
     from ragkit.pipeline import build_file_rag
     from ragkit.strategies import SemanticPolicy
 

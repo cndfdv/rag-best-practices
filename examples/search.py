@@ -1,24 +1,26 @@
 """Search a local file or folder and print citable evidence."""
 import argparse
-from pathlib import Path
 import sys
+from pathlib import Path
 
 from ragkit import SUPPORTED_FORMATS, SemanticPolicy, chunk_file
 from ragkit.context import build_context
 from ragkit.search import BM25, CrossEncoderReranker, reciprocal_rank_fusion
 
 
-def load_chunks(path: Path, max_chars: int, semantic: SemanticPolicy | None = None):
+def load_chunks(path: Path, max_chars: int, semantic: SemanticPolicy | None = None, *, legacy=False):
+    split_prose = None if legacy else "auto"
     if path.is_file():
-        return list(chunk_file(path, source=path.name, max_chars=max_chars, semantic=semantic))
+        return list(chunk_file(path, source=path.name, max_chars=max_chars,
+                               semantic=semantic, split_prose=split_prose))
     if not path.is_dir():
         raise ValueError(f"Путь не найден: {path}")
     chunks = []
     for file in sorted(path.rglob("*")):
         if file.is_file() and file.suffix.lower() in SUPPORTED_FORMATS and not file.name.startswith("~$"):
-            chunks.extend(chunk_file(file, source=file.relative_to(path).as_posix(), max_chars=max_chars, semantic=semantic))
+            chunks.extend(chunk_file(file, source=file.relative_to(path).as_posix(), max_chars=max_chars,
+                                     semantic=semantic, split_prose=split_prose))
     return chunks
-
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -30,7 +32,7 @@ def main():
     parser.add_argument("--k", type=int, default=5)
     parser.add_argument("--candidate-k", type=int, default=20)
     parser.add_argument("--max-chars", type=int, default=1200)
-    parser.add_argument("--chunking", choices=["structural", "semantic"], default="structural")
+    parser.add_argument("--chunking", choices=["structural", "semantic", "legacy"], default="structural")
     parser.add_argument("--threshold", type=float, default=0.78, help="Порог сходства соседних предложений")
     parser.add_argument("--min-chars", type=int, default=160)
     args = parser.parse_args()
@@ -50,7 +52,7 @@ def main():
             encoder = E5Embeddings(args.e5)
         if args.chunking == "semantic":
             policy = SemanticPolicy(encoder.embed_documents, args.min_chars, args.threshold)
-        chunks = load_chunks(args.path, args.max_chars, policy)
+        chunks = load_chunks(args.path, args.max_chars, policy, legacy=args.chunking == "legacy")
         if not chunks:
             parser.error("Нет текста для индексации. Проверьте путь, формат и текстовый слой.")
         rankings = []
