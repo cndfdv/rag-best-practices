@@ -1,4 +1,4 @@
-"""Compare BM25 with optional reranking on a judged JSONL corpus.
+"""Compare BM25 with optional reranking on a document directory or JSONL corpus.
 
 Run from the repository root with `python -m examples.compare CORPUS QUERIES`.
 Corpus records have text, source, and locator fields. Query records have
@@ -7,10 +7,11 @@ Pass --model with a local single-output cross-encoder model to rerank.
 """
 
 import argparse
-from dataclasses import asdict
 import json
+from dataclasses import asdict
 from pathlib import Path
 
+from examples.search import load_chunks
 from ragkit.core import Chunk
 from ragkit.evaluation import Query, evaluate
 from ragkit.search import BM25, CrossEncoderReranker
@@ -25,7 +26,7 @@ def _records(path: Path):
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("corpus", type=Path)
+    parser.add_argument("corpus", type=Path, help="Каталог документов или JSONL с готовыми чанками")
     parser.add_argument("queries", type=Path)
     parser.add_argument("--model", help="Path to a local cross-encoder model")
     parser.add_argument("--device", default="cpu")
@@ -34,7 +35,10 @@ def main() -> None:
     args = parser.parse_args()
 
     try:
-        chunks = [Chunk(**row) for row in _records(args.corpus)]
+        if args.corpus.is_dir():
+            chunks = load_chunks(args.corpus, max_chars=1200)
+        else:
+            chunks = [Chunk(**row) for row in _records(args.corpus)]
         index = BM25(chunks)
         locations = {(chunk.source, chunk.locator): chunk.id for chunk in chunks}
         queries = []
@@ -51,8 +55,11 @@ def main() -> None:
             queries.append(Query(row["text"], relevance))
         reranker = CrossEncoderReranker(args.model, device=args.device) if args.model else None
         result = evaluate(
-            queries, index.search, reranker.rerank if reranker else None,
-            candidate_k=args.candidate_k, k=args.k,
+            queries,
+            index.search,
+            reranker.rerank if reranker else None,
+            candidate_k=args.candidate_k,
+            k=args.k,
         )
     except (OSError, ValueError, TypeError, KeyError, ModuleNotFoundError) as error:
         parser.exit(2, f"{parser.prog}: {error}\n")
