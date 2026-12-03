@@ -52,7 +52,7 @@ for doc in docs:
 | Выбрать границы чанков | [Правила для каждого формата](docs/chunking.md) · [Word и Excel](ragkit/office.py) · [Упаковка предложений без модели](ragkit/sentences.py) |
 | Оценить семантический чанкинг | [200 вопросов SberQuAD](docs/sberquad-method.md) · [Правила и исключения](docs/internal-study.md) · [Обзор исследований](docs/semantic-literature.md) |
 | Выбрать эмбеддер, гибридный поиск или векторную БД | [Сравнение эмбеддеров и BM25](docs/choices.md) · [pgvector и Qdrant при фильтрации](docs/vector-benchmark.md) |
-| Найти ответ по связям между документами | [Как работает GraphRAG, когда он полезен и с чем его сравнивать](docs/graphrag.md) |
+| Найти ответ по связям между документами | [Как работает GraphRAG](docs/graphrag.md) · [Когда следующий шаг выбирает агент](docs/graphrag.md#кто-выбирает-следующий-шаг-поиска) |
 | Решить, нужен ли реранкер | [Одна выдача BM25 до и после двух реранкеров](docs/rerank-benchmark.md) · [Код парной оценки](ragkit/evaluation.py) |
 | Проверить качество ответа | [Протокол разметки доказательств и проверки ссылок](docs/quality.md) · [Сборка контекста](ragkit/context.py) |
 
